@@ -11,7 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tap this checkout
-        run: brew tap panch076/tap "$GITHUB_WORKSPACE"
+        run: |
+          brew tap panch076/tap "$GITHUB_WORKSPACE"
+          brew trust panch076/tap
       - name: Style
         run: brew style panch076/tap
       - name: Audit
