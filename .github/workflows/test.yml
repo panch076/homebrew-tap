@@ -1,0 +1,29 @@
+name: Test casks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tap this checkout
+        run: brew tap panch076/tap "$GITHUB_WORKSPACE"
+      - name: Style
+        run: brew style panch076/tap
+      - name: Audit
+        run: brew audit --cask panch076/tap/lyrical
+      - name: Install
+        run: brew install --cask panch076/tap/lyrical
+      - name: Check the installed app
+        run: |
+          test -x /Applications/Lyrical.app/Contents/MacOS/Lyrical
+          if xattr -p com.apple.quarantine /Applications/Lyrical.app 2>/dev/null; then
+            echo "Quarantine flag is still set"; exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" /Applications/Lyrical.app/Contents/Info.plist
+      - name: Uninstall
+        run: brew uninstall --cask --zap lyrical
